@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mixed-RU-Emotions - Emotion Classifier</title>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --panel: #1a1d27;
+        --border: #2a2f3d;
+        --text: #e6e6e6;
+        --muted: #888;
+        --accent: #4c72b0;
+        --joy: #1f77b4;
+        --sadness: #ff7f0e;
+        --surprise: #2ca02c;
+        --fear: #d62728;
+        --anger: #9467bd;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 0.3rem;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 0.75rem;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+      }
+      .row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin-top: 0.75rem;
+        flex-wrap: wrap;
+      }
+      button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      label {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      input[type="number"] {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.4rem 0.6rem;
+        width: 80px;
+      }
+      .result {
+        margin-top: 0.75rem;
+        padding: 0.9rem;
+        background: var(--bg);
+        border-radius: 8px;
+      }
+      .result .text {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+      }
+      .emotion-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0.35rem 0;
+      }
+      .emotion-name {
+        width: 80px;
+        font-size: 0.9rem;
+      }
+      .bar {
+        flex: 1;
+        height: 18px;
+        background: #222;
+        border-radius: 9px;
+        overflow: hidden;
+        position: relative;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 9px;
+        transition: width 0.4s ease;
+      }
+      .bar-label {
+        width: 50px;
+        text-align: right;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .predicted {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+      }
+      .tag {
+        background: var(--accent);
+        color: white;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+      .tag.none {
+        background: #444;
+      }
+      .error {
+        color: #ff6b6b;
+        margin-top: 0.5rem;
+      }
+      .status {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Mixed-RU-Emotions</h1>
+      <div class="subtitle">
+        Multi-label emotion classification · rubert-tiny2 · 5 emotions: joy,
+        sadness, surprise, fear, anger
+      </div>
+
+      <div class="panel">
+        <label for="textInput"
+          >Текст (один или несколько - по одному на строку)</label
+        >
+        <textarea
+          id="textInput"
+          placeholder="Я так счастлив сегодня!&#10;Ненавижу эту погоду..."
+        ></textarea>
+        <div class="row">
+          <button id="predictBtn" onclick="predict()">Predict</button>
+          <button class="secondary" onclick="clearResults()">Clear</button>
+          <label for="thresholdInput">Override threshold:</label>
+          <input
+            type="number"
+            id="thresholdInput"
+            step="0.05"
+            min="0"
+            max="1"
+            placeholder="per-emotion"
+          />
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div id="results"></div>
+    </div>
+
+    <script>
+      const EMOTIONS = ["joy", "sadness", "surprise", "fear", "anger"];
+      const COLORS = {
+        joy: "#1f77b4",
+        sadness: "#ff7f0e",
+        surprise: "#2ca02c",
+        fear: "#d62728",
+        anger: "#9467bd",
+      };
+
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+
+      async function predict() {
+        const raw = document.getElementById("textInput").value;
+        const lines = raw
+          .split("\n")
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+        if (lines.length === 0) {
+          alert("Введите текст");
+          return;
+        }
+
+        const btn = document.getElementById("predictBtn");
+        btn.disabled = true;
+        document.getElementById("status").textContent = "Predicting...";
+        document.getElementById("results").innerHTML = "";
+
+        const thrVal = document.getElementById("thresholdInput").value;
+        const payload = { text: lines };
+        if (thrVal !== "") payload.threshold = parseFloat(thrVal);
+
+        try {
+          const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          renderResults(data.predictions);
+          document.getElementById("status").textContent =
+            `Done · ${data.predictions.length} text(s)`;
+        } catch (e) {
+          document.getElementById("status").textContent = "";
+          document.getElementById("results").innerHTML =
+            `<div class="panel error">Ошибка: ${escapeHtml(e.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function renderResults(predictions) {
+        const container = document.getElementById("results");
+        container.innerHTML = "";
+        predictions.forEach((r, i) => {
+          const panel = document.createElement("div");
+          panel.className = "panel";
+
+          const textDiv = document.createElement("div");
+          textDiv.className = "result";
+          textDiv.innerHTML = `<div class="text">#${i + 1}: ${escapeHtml(r.text)}</div>`;
+
+          EMOTIONS.forEach((e) => {
+            const p = r.scores[e];
+            const row = document.createElement("div");
+            row.className = "emotion-row";
+            row.innerHTML = `
+        <div class="emotion-name">${e}</div>
+        <div class="bar"><div class="bar-fill" style="width:${(p * 100).toFixed(1)}%; background:${COLORS[e]}"></div></div>
+        <div class="bar-label">${p.toFixed(3)}</div>
+      `;
+            textDiv.appendChild(row);
+          });
+
+          const predDiv = document.createElement("div");
+          predDiv.className = "predicted";
+          if (r.predicted.length === 0) {
+            predDiv.innerHTML = `<span class="tag none">neutral</span>`;
+          } else {
+            r.predicted.forEach((e) => {
+              predDiv.innerHTML += `<span class="tag" style="background:${COLORS[e]}">${e}</span>`;
+            });
+          }
+          textDiv.appendChild(predDiv);
+          panel.appendChild(textDiv);
+          container.appendChild(panel);
+        });
+      }
+
+      function clearResults() {
+        document.getElementById("textInput").value = "";
+        document.getElementById("results").innerHTML = "";
+        document.getElementById("status").textContent = "";
+        document.getElementById("thresholdInput").value = "";
+      }
+    </script>
+  </body>
+</html>

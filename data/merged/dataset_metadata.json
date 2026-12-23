@@ -1,0 +1,8 @@
+{
+  "title": "Mixed-RU-Emotions: Multi-label Emotion Classification Dataset",
+  "id": "vyacheslavyakovenko/mixed-ru-emotions",
+  "licenses": [{"name": "CC-BY-4.0"}],
+  "description": "Multi-label emotion classification dataset in Russian. 103,156 rows from CEDR, AIST, SemEval-2025, ruGoEmotions, emotion, MELD. 5 emotions: joy, sadness, surprise, fear, anger.",
+  "keywords": ["emotion", "multi-label", "russian", "cedr", "aist", "semeval", "goemotions"],
+  "expectedUpdateFrequency": "never"
+}

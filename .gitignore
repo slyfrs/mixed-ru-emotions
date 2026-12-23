@@ -1,0 +1,113 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- venv ---
+.venv/
+venv/
+env/
+ENV/
+.venv*/
+env.bak/
+venv.bak/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.spyderproject
+.spyproject
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- env / secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- MLflow ---
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+*.sqlite3
+
+# --- HF cache / artifacts ---
+.cache/
+huggingface/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.h5
+
+# --- data (большие файлы) ---
+data/merged/hf_dataset/
+data/merged/*.csv
+data/aist/*.csv
+data/meld/*.csv
+data/SemEval2025-Task11/*.csv
+data/translated/*.csv
+data/raw/
+data/processed/
+
+# --- models / checkpoints ---
+models/
+output/
+checkpoints/
+runs/
+*.ckpt
+*.ckpt.index
+*.ckpt.data-*
+*.ckpt.meta
+
+# --- reports (генерируемые) ---
+reports/**/*.png
+reports/**/*.html
+reports/**/*.csv
+!reports/README.md
+!reports/.gitkeep
+
+# --- test payloads / temp ---
+payload.json
+mcp_payload.json
+*.tmp
+*.log
+
+# --- OS-specific ---
+*.lnk
+*.stackdump
