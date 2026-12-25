@@ -111,3 +111,4 @@ mcp_payload.json
 # --- OS-specific ---
 *.lnk
 *.stackdump
+!reports/comparison_results.csv
