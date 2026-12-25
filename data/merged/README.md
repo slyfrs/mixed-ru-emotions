@@ -42,8 +42,8 @@ pretty_name: Mixed-RU-Emotions
 | **SemEval-2025 Track A** | 5 077 | 6 (`disgust` отброшен) | Twitter / соцсети | Multi-label (7.4% от источника) |
 | **ruGoEmotions (simplified)** | 5 906 | 27 -> 5 | Reddit (перевод) | `joy/sadness/surprise/anger` |
 | **ruGoEmotions (raw)** - `fear` + `neutral` | 33 197 | 5 + neutral | Reddit (перевод) | `fear` + `neutral` (cap 30k) |
-| **emotion (EN) → перевод** | 2 362 | 6 -> 5 (`love→joy`) | Twitter (EN→RU) | `fear` (перевод) |
-| **MELD → перевод** | 321 | 7 -> 1 (`fear`) | Friends (EN→RU) | `fear` (перевод) |
+| **emotion (EN) → перевод** | 2 362 | 6 -> 5 (`love→joy`) | Twitter | `fear` (перевод) |
+| **MELD → перевод** | 321 | 7 -> 1 (`fear`) | Friends | `fear` (перевод) |
 
 **Итого:** 103 156 строк -> train/val/test = **72 208 / 10 316 / 20 632**.
 
